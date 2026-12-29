@@ -1,36 +1,32 @@
 # Seahorse Hub
 
-A glass-inspired Roblox client UI for development and testing inside your own Roblox experience.
+A Roblox anti-cheat QA companion for private experiences you own or have explicit permission to test.
 
-> The original Seahorse ASCII banner is intentionally preserved at the very top of the Lua source as the project's required watermark.
+## Branding
+- Seahorse silhouette logo (black seahorse on white).
+- Dark glass interface with neon-green accents.
+- The exact original ASCII watermark is preserved at the top of the Lua source.
+
+## Current build
+- Glass-inspired UI with animated accents.
+- Overview, Visuals, Players and Settings tabs.
+- Player highlights, display-name and distance overlays inside the current experience.
+- Team filtering, player list, floating launcher and RightShift toggle.
+- Cleanup of visual instances and event connections.
 
 ## Install
+1. Open your own Roblox experience in Roblox Studio.
+2. Add a LocalScript under StarterPlayer > StarterPlayerScripts.
+3. Copy src/SeahorseHub.client.lua into it.
+4. Upload the seahorse logo as a Roblox image asset and set CONFIG.Logo to its rbxassetid value.
+5. Test in a private server or Studio test session.
 
-1. Open Roblox Studio and your own experience.
-2. Add a **LocalScript** under `StarterPlayer > StarterPlayerScripts`.
-3. Copy `src/SeahorseHub.client.lua` into the LocalScript.
-4. Upload your seahorse logo as a Roblox image asset.
-5. Replace `rbxassetid://0` in the CONFIG table with the uploaded asset ID.
-6. Test using Studio's Play mode.
+## Anti-cheat testing
+Use this hub as a client-side QA companion alongside server-side test fixtures in your own game. Client UI state is not authoritative. StrongCheat should validate movement, combat, inventory, remote requests and other important gameplay rules on the server, and record test outcomes in server logs.
+
+This repository does not provide an executor injector, anti-cheat bypass, or payload intended to exploit arbitrary third-party experiences. Test only in places where you have permission.
 
 ## Controls
-
-- **RightShift** toggles the window on desktop.
-- The floating seahorse launcher toggles the window on touch and desktop.
-- Drag the sidebar area to move the window.
-
-## Included
-
-- Glass-inspired dark UI, animated gradient and glow.
-- Overview, Visuals, Players and Settings tabs.
-- Player highlights, display names, distance labels and team filtering.
-- Player list and cleanup on removal.
-- Touch-friendly launcher and draggable window.
-
-## Scope and limitations
-
-This is a Roblox Studio LocalScript for an experience you own or are authorized to develop. It is not an executor payload, does not bypass other experiences' protections, and does not provide privileged access to other games. Visual overlays are client-side and are not anti-cheat or security features.
-
-## Logo
-
-Roblox GUI image properties require a Roblox asset ID. A GitHub-hosted PNG URL is not a drop-in replacement for `rbxassetid://...`.
+- RightShift toggles the window.
+- Floating launcher toggles the window.
+- Drag the sidebar to move the window.
