@@ -130,11 +130,20 @@ local logo = make("ImageLabel", {
     Position = UDim2.fromOffset(17, 18),
     BackgroundColor3 = CONFIG.Panel2,
     BackgroundTransparency = 0.1,
-    Image = CONFIG.Logo ~= "" and CONFIG.Logo or "",
+    Image = CONFIG.Logo,
     ScaleType = Enum.ScaleType.Fit,
 }, sidebar)
 corner(logo, 14)
 stroke(logo, CONFIG.Accent, 0.5, 1)
+local logoFallback = make("TextLabel", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Text = "S",
+    Font = Enum.Font.GothamBlack,
+    TextSize = 26,
+    TextColor3 = CONFIG.Accent,
+    Visible = CONFIG.Logo == "",
+}, logo)
 
 make("TextLabel", {
     Position = UDim2.fromOffset(75, 20),
@@ -603,6 +612,15 @@ local launcher = make("ImageButton", {
     AutoButtonColor = false,
 }, gui)
 corner(launcher, 18)
+local launcherFallback = make("TextLabel", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Text = "S",
+    Font = Enum.Font.GothamBlack,
+    TextSize = 28,
+    TextColor3 = CONFIG.Accent,
+    Visible = CONFIG.Logo == "",
+}, launcher)
 local launcherStroke = stroke(launcher, CONFIG.Accent, 0.12, 1.5)
 
 local function setOpen(open)
@@ -665,23 +683,28 @@ UserInputService.InputChanged:Connect(function(input)
 end)
 
 -- Player lifecycle
+local playerConnections = {}
 local function register(target)
-    if target == LocalPlayer then return end
-    target.CharacterAdded:Connect(function()
+    if target == LocalPlayer or playerConnections[target] then return end
+    playerConnections[target] = target.CharacterAdded:Connect(function()
         task.wait(0.4)
         if not destroyed then refreshTarget(target) end
     end)
 end
 for _, target in ipairs(Players:GetPlayers()) do register(target) end
-Players.PlayerAdded:Connect(function(target)
+table.insert(connections, Players.PlayerAdded:Connect(function(target)
     register(target)
     rebuildPlayerList()
-end)
-Players.PlayerRemoving:Connect(function(target)
+end))
+table.insert(connections, Players.PlayerRemoving:Connect(function(target)
+    if playerConnections[target] then
+        playerConnections[target]:Disconnect()
+        playerConnections[target] = nil
+    end
     if highlights[target] then highlights[target]:Destroy(); highlights[target] = nil end
     if billboards[target] then billboards[target]:Destroy(); billboards[target] = nil end
     rebuildPlayerList()
-end)
+end))
 
 -- Smooth accent motion and throttled visual refresh
 task.spawn(function()
@@ -715,6 +738,10 @@ gui.Destroying:Connect(function()
     for target, bb in pairs(billboards) do
         if bb then bb:Destroy() end
         billboards[target] = nil
+    end
+    for target, connection in pairs(playerConnections) do
+        connection:Disconnect()
+        playerConnections[target] = nil
     end
 end)
 
