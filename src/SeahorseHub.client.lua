@@ -7,9 +7,10 @@
             HUB v1.0  //  execute and enjoy
 ]]
 
--- SEAHORSE HUB | Studio-safe client interface
--- Install as a LocalScript in StarterPlayerScripts.
--- Visuals are limited to players in your own experience.
+-- SEAHORSE HUB | SINGLE-FILE AUTHORIZED TEST CLIENT
+-- All hub UI and client-side test features are contained in this one file.
+-- Install as a LocalScript in StarterPlayerScripts of an experience you own
+-- or have explicit permission to test. This is not an executor injector.
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
