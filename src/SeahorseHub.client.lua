@@ -494,6 +494,67 @@ rowCard(visuals, "Team check", "Hide teammates from visual overlays", false, fun
     refreshAll()
 end)
 
+
+-- Authorized movement QA page. The experience owner must grant this attribute
+-- after validating the tester on the server.
+local movement = createPage("Movement")
+section(movement, "Movement testing", "Controls activate only when this experience grants SeahorseHubQAEnabled.")
+local infiniteJumpConnection
+local movementSnapshot
+local function qaAllowed()
+    return LocalPlayer:GetAttribute("SeahorseHubQAEnabled") == true
+end
+local function getLocalHumanoid()
+    local character = LocalPlayer.Character
+    return character and character:FindFirstChildOfClass("Humanoid")
+end
+local function setMovement(walkSpeed, jumpPower)
+    if not qaAllowed() then
+        notify("Movement QA permission not granted")
+        return false
+    end
+    local humanoid = getLocalHumanoid()
+    if not humanoid then return false end
+    if not movementSnapshot then
+        movementSnapshot = {WalkSpeed = humanoid.WalkSpeed, JumpPower = humanoid.JumpPower, UseJumpPower = humanoid.UseJumpPower}
+    end
+    humanoid.UseJumpPower = true
+    humanoid.WalkSpeed = walkSpeed
+    humanoid.JumpPower = jumpPower
+    return true
+end
+rowCard(movement, "Infinite Jump", "Repeat jump input for authorized QA", false, function(on)
+    if infiniteJumpConnection then infiniteJumpConnection:Disconnect(); infiniteJumpConnection = nil end
+    if not on then return end
+    if not qaAllowed() then notify("Movement QA permission not granted"); return end
+    infiniteJumpConnection = UserInputService.JumpRequest:Connect(function()
+        if not qaAllowed() then return end
+        local humanoid = getLocalHumanoid()
+        if humanoid and humanoid.Health > 0 then humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
+    end)
+end)
+actionCard(movement, "Sprint profile", "WalkSpeed 28 · JumpPower 50", function()
+    if setMovement(28, 50) then notify("Sprint profile applied") end
+end)
+actionCard(movement, "High jump profile", "WalkSpeed 16 · JumpPower 90", function()
+    if setMovement(16, 90) then notify("High jump profile applied") end
+end)
+actionCard(movement, "Extreme movement profile", "WalkSpeed 40 · JumpPower 110", function()
+    if setMovement(40, 110) then notify("Test profile applied") end
+end)
+actionCard(movement, "Restore movement", "Restore captured character settings", function()
+    local humanoid = getLocalHumanoid()
+    if humanoid and movementSnapshot then
+        humanoid.UseJumpPower = movementSnapshot.UseJumpPower
+        humanoid.WalkSpeed = movementSnapshot.WalkSpeed
+        humanoid.JumpPower = movementSnapshot.JumpPower
+        movementSnapshot = nil
+        notify("Movement restored")
+    else
+        notify("No saved movement settings")
+    end
+end)
+
 local playersPage = createPage("Players")
 section(playersPage, "Players", "Players currently in this server.")
 local playerList = make("Frame", {
@@ -581,6 +642,7 @@ end
 local navButtons = {
     navButton("Overview", "◈"),
     navButton("Visuals", "◎"),
+    navButton("Movement", "↗"),
     navButton("Players", "♙"),
     navButton("Settings", "⚙"),
 }
