@@ -20,7 +20,7 @@ local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local CONFIG = {
-    Logo = "rbxassetid://0", -- Replace with your uploaded Roblox image asset ID.
+    Logo = "", -- Upload assets/seahorse-logo.svg as a Roblox image and paste its asset ID here.
     ToggleKey = Enum.KeyCode.RightShift,
     Accent = Color3.fromRGB(0, 239, 173),
     AccentBlue = Color3.fromRGB(69, 156, 255),
@@ -130,7 +130,7 @@ local logo = make("ImageLabel", {
     Position = UDim2.fromOffset(17, 18),
     BackgroundColor3 = CONFIG.Panel2,
     BackgroundTransparency = 0.1,
-    Image = CONFIG.Logo,
+    Image = CONFIG.Logo ~= "" and CONFIG.Logo or "",
     ScaleType = Enum.ScaleType.Fit,
 }, sidebar)
 corner(logo, 14)
